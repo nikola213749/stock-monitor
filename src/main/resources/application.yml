@@ -1,0 +1,80 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: stock-monitor
+
+  # ---- 数据源配置（默认使用H2内存数据库，切换MySQL请修改active为mysql） ----
+  profiles:
+    active: h2
+
+  # ---- JPA配置 ----
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: true
+        dialect: org.hibernate.dialect.H2Dialect
+
+  # ---- Jackson配置 ----
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    default-property-inclusion: non_null
+
+# ---- 股票数据采集配置 ----
+stock:
+  fetcher:
+    # 数据源类型: sina（新浪财经，免费无需注册）/ mock（模拟数据）
+    type: sina
+    # 定时刷新间隔（秒）
+    refresh-interval: 5
+    # 并行获取的线程数
+    thread-pool-size: 4
+
+# ---- 日志配置 ----
+logging:
+  level:
+    com.stockmonitor: INFO
+    org.springframework.scheduling: INFO
+
+---
+# H2 内存数据库（开发/演示环境）
+spring:
+  config:
+    activate:
+      on-profile: h2
+  datasource:
+    url: jdbc:h2:mem:stock_monitor;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  h2:
+    console:
+      enabled: true
+      path: /h2-console
+  jpa:
+    database-platform: org.hibernate.dialect.H2Dialect
+  sql:
+    init:
+      mode: never
+
+---
+# MySQL 数据库（生产环境）
+spring:
+  config:
+    activate:
+      on-profile: mysql
+  datasource:
+    url: jdbc:mysql://localhost:3306/stock_monitor?useSSL=false&serverTimezone=Asia/Shanghai&characterEncoding=utf-8
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    username: root
+    password: root
+  jpa:
+    database-platform: org.hibernate.dialect.MySQLDialect
+  sql:
+    init:
+      mode: never
